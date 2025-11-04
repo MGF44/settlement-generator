@@ -190,8 +190,7 @@ const randomGender = () => {
 const generateNPC = async (species: ISpecies, physical: { eyesColor: IEyes, hairColor: IHair, skinColor: ISkin, addTraits: IRandomTrait | undefined }, ageGroup?: NPCAge): Promise<INPC> => {
   const gender = randomGender()
   const name = await speciesNames(species, gender);
-  const age = ['CHILD', 'YOUNG_ADULT', 'ADULT', 'SENIOR'][randomInt(0, 4)]
-
+  const age = ['CHILD', 'YOUNG_ADULT', 'ADULT', 'SENIOR'][randomInt(0, 3)]
 
   return {
     name: name,
