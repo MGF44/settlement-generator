@@ -145,19 +145,19 @@ const getPhysicalTraits = async () => {
 const choose = () => {
   return {
     eyes: (eyes: IEyes[], random: number, tGroup: string) => {
-      return eyes.filter((v: any) => random >= v[tGroup].min && random <= v[tGroup].max)[0];
+      return eyes.find((v: any) => random >= v[tGroup].min && random <= v[tGroup].max)!;
     },
     hair: (hairs: IHair[], random: number, tGroup: string) => {
-      return hairs.filter((v: any) => random >= v[tGroup].min && random <= v[tGroup].max)[0];
+      return hairs.find((v: any) => random >= v[tGroup].min && random <= v[tGroup].max)!;
     },
     skin: (skins: ISkin[], random: number, tGroup: string) => {
-      return skins.filter((sk: any) => {
+      return skins.find((sk: any) => {
         if (tGroup === "fey") {
           return random >= sk[tGroup].min && random <= sk[tGroup].max;
         }
         const [first, tSubGroup] = tGroup.split("/");
         return (random >= sk[first][tSubGroup].min && random <= sk[first][tSubGroup].max);
-      })[0]
+      })!;
     }
   }
 }
@@ -167,7 +167,10 @@ const generatePhysical = async (species: ISpecies, { eyes, hair, skin, random }:
   const eyesColor = physFn.eyes(eyes, randomIntInc(1, eyes.length - 1), tGroupEyes(species));
   const hairColor = physFn.hair(hair, randomIntInc(1, hair.length - 1), tGroupHair(species));
   const skinColor = physFn.skin(skin, randomIntInc(1, skin.length - 1), tGroupSkin(species));
+
+  //TODO: q q isso aqui faz?
   const addTraits = randomIntInc(1, 100) <= 5 ? random[randomIntInc(1, 200)] : undefined;
+
   return { eyesColor, hairColor, skinColor, addTraits };
 };
 
@@ -188,7 +191,7 @@ const randomGender = () => {
 }
 
 const generateNPC = async (species: ISpecies, physical: { eyesColor: IEyes, hairColor: IHair, skinColor: ISkin, addTraits: IRandomTrait | undefined }, ageGroup?: NPCAge): Promise<INPC> => {
-  const gender = randomGender()
+  const gender = randomGender();
   const name = await speciesNames(species, gender);
   const age = ['CHILD', 'YOUNG_ADULT', 'ADULT', 'SENIOR'][randomInt(0, 3)]
 
@@ -229,6 +232,7 @@ const generate = async (options: SetOptions) => {
 
 const gen = async () => {
   const { eyes, hair, skin, random } = await getPhysicalTraits()
+
   return {
     random: async (ageGroup?: NPCAge) => {
       const species = await getSpecies()
